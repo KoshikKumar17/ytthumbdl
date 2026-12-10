@@ -6,6 +6,7 @@
   <title>YouTube Thumbnail Downloader</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="description" content="Download YouTube video thumbnails in different qualities." />
+  <link rel="icon" type="image/png" href="https://i.ibb.co/cSQkBjpm/image.png" />
   <meta name="theme-color" content="#e9e1ff" />
   <link rel="canonical" href="https://KoshikKumar17.github.io/ytthumbdl" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -447,20 +448,10 @@
 
     <div class="output" id="output" aria-live="polite"></div>
 
-    <details>
-      <summary>About the qualities</summary>
-      <ul>
-        <li><b>Max resolution</b> 1280 × 720, best image quality</li>
-        <li><b>Standard</b> 640 × 480</li>
-        <li><b>High quality</b> 480 × 360</li>
-        <li><b>Medium</b> 320 × 180</li>
-      </ul>
-    </details>
-
     <footer>
       <b>Made with ❤️ by <a style="color:magenta;" href="https://koshik.pages.dev" target="_blank" rel="noopener">Koshik</a></b>
-      <p></p>
-      <span id="lastMod"></span>
+      <p></p><br/>
+      <span id="lastMod"</span>
     </footer>
   </main>
 
@@ -484,7 +475,6 @@
       };
       var ORDER = ['maxresdefault', 'sddefault', 'hqdefault', 'mqdefault'];
 
-      $('lastModified').textContent = document.lastModified;
 
       var toastTimer;
       function toast(msg) {
@@ -640,17 +630,16 @@
         });
       });
     })();
-  </script>
-  <script>
-    const lm = new Date(document.lastModified);
-    if (!isNaN(lm)) {
-      document.querySelector('#lastMod').textContent =
-        'Last modified: ' +
-        lm.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) +
-        ' at ' +
-        lm.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }) +
-        ' ';
-    }
+
+  const lm = new Date(document.lastModified);
+  if (!isNaN(lm)) {
+    document.querySelector('#lastMod').textContent =
+      'Last modified: ' +
+    lm.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) +
+      ' at ' +
+    lm.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }) +
+      ' ';
+  }
   </script>
 </body>
 </html>
