@@ -1,49 +1,656 @@
-<!---- © Koshik Kumar --->
-
+<!-- © Koshik Kumar -->
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8"/>
-    <title>YouTube Thumbnail Downloader</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1"/>
-    <meta name="description" content="YouTube Thumbnail Downloader that allows you to download thumbnail from youtube in different qualities."/>
-    <link rel="canonical" href="https://KoshikKumar17.github.io/ytthumbdl"/>
-    <link rel="stylesheet" href="/style.css">
-  </head>
-  <body>
-    <div class="container wrapper">
-      <h3>• <u>Youtube Thumbnail Downloader</u> •</h3>
-        <p>Copy YouTube video url. Paste it in text field showing down. Click Get Thumbnail.</p>
-        <div class="input-group">
-            <input id="url" type="url" placeholder="Enter YouTube URL">
-        </div>
-        <label for="">Resolution</label>
-        <select name="" id="resolutionSelect">
-            <option value="maxresdefault">Max Resolution</option>
-            <option value="sddefault">Standard Definition</option>
-            <option value="hqdefault">High Quality</option>
-            <option value="mqdefault">Medium Quality</option>
-        </select>
-        <button id="Download_btn">
-            <span>Get Thumbnail</span>
-        </button>
-        <!-- End Base primary elevated button -->
-        <div id="output" class="output">
-        </div>
-      <p></p>
-      <font style="font-size:17px;">Qualities:</font><br/><font style="font-size:14px;">• <b>Max Resolution:</b> 1280×720<br/>• <b>Standard Definition:</b> 640×480<br/>• <b>High Quality:</b> 480×360<br/>• <b>Medium Quality:</b> 320×180<br/>You are recommended to use <b>Max Resolution</b> for better image quality.</b></font>
-      <footer style="background: #aaaaaa;" align="center">
-      <font color="black"> <b>© 2025</b> | <a href="https://telegram.me/KoshikKumar"><b><i><u>Koshik Kumar</u></i></b></a> <br/></font>
-      <font style="font-size:9px;" color="black"><i><b>Last Modified: <span id="lastModified"></span> IST </b></i>
-      </footer>
+<head>
+  <meta charset="utf-8" />
+  <title>YouTube Thumbnail Downloader</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Download YouTube video thumbnails in different qualities." />
+  <meta name="theme-color" content="#e9e1ff" />
+  <link rel="canonical" href="https://KoshikKumar17.github.io/ytthumbdl" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --lavender: #cfc2ff;
+      --peach: #ffd9c7;
+      --mint: #c4f2e3;
+      --sky: #bcdcff;
+      --rose: #ffc9e2;
+      --ink: #2d2a4d;
+      --ink-soft: #625f84;
+      --accent: #6a58e6;
+      --accent-2: #3f8be0;
+      --line: rgba(120, 105, 200, 0.22);
+      --glass: rgba(255, 255, 255, 0.58);
+      --radius: 26px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { -webkit-text-size-adjust: 100%; }
+
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 28px 16px;
+      font-family: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      color: var(--ink);
+      overflow-x: hidden;
+      background: linear-gradient(125deg, #e8e0ff, #ffe3d6, #d5f6ea, #d3e8ff, #ffd8ea, #e8e0ff);
+      background-size: 400% 400%;
+      animation: drift 22s ease-in-out infinite;
+    }
+
+    /* Soft floating colour blobs */
+    .blobs { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+    .blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(70px);
+      opacity: 0.75;
+      will-change: transform;
+    }
+    .b1 { width: 46vmax; height: 46vmax; background: var(--lavender); top: -14vmax; left: -12vmax; animation: float1 19s ease-in-out infinite; }
+    .b2 { width: 40vmax; height: 40vmax; background: var(--peach);    top: 8vmax;  right: -14vmax; animation: float2 24s ease-in-out infinite; }
+    .b3 { width: 44vmax; height: 44vmax; background: var(--mint);     bottom: -18vmax; left: 6vmax; animation: float3 27s ease-in-out infinite; }
+    .b4 { width: 34vmax; height: 34vmax; background: var(--sky);      bottom: -8vmax; right: 8vmax; animation: float1 31s ease-in-out infinite reverse; }
+    .b5 { width: 26vmax; height: 26vmax; background: var(--rose);     top: 34vh;  left: 30vw; animation: float2 21s ease-in-out infinite reverse; opacity: 0.55; }
+
+    @keyframes drift {
+      0%   { background-position: 0% 50%; }
+      50%  { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    @keyframes float1 {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      33%      { transform: translate(7vmax, 5vmax) scale(1.08); }
+      66%      { transform: translate(-4vmax, 8vmax) scale(0.94); }
+    }
+    @keyframes float2 {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      40%      { transform: translate(-8vmax, 4vmax) scale(1.1); }
+      75%      { transform: translate(3vmax, -5vmax) scale(0.92); }
+    }
+    @keyframes float3 {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50%      { transform: translate(9vmax, -6vmax) scale(1.12); }
+    }
+
+    /* Card */
+    .card {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 520px;
+      padding: 30px 26px 22px;
+      background: var(--glass);
+      -webkit-backdrop-filter: blur(22px) saturate(140%);
+      backdrop-filter: blur(22px) saturate(140%);
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      border-radius: var(--radius);
+      box-shadow:
+        0 24px 60px -22px rgba(96, 80, 190, 0.35),
+        0 2px 0 rgba(255, 255, 255, 0.6) inset;
+      animation: rise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(18px) scale(0.985); }
+      to   { opacity: 1; transform: none; }
+    }
+
+    h1 {
+      font-family: 'Bricolage Grotesque', 'DM Sans', sans-serif;
+      font-weight: 700;
+      font-size: clamp(1.65rem, 6vw, 2.1rem);
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      background: linear-gradient(100deg, #5a47d8, #3f8be0 45%, #d1559b 100%);
+      background-size: 200% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: shine 9s ease-in-out infinite;
+    }
+    @keyframes shine {
+      0%, 100% { background-position: 0% 50%; }
+      50%      { background-position: 100% 50%; }
+    }
+
+    .lead {
+      margin-top: 10px;
+      font-size: 0.95rem;
+      line-height: 1.5;
+      color: var(--ink-soft);
+      max-width: 40ch;
+    }
+
+    /* Input */
+    .field { margin-top: 22px; }
+    .field label, .legend {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 6px 4px 16px;
+      background: rgba(255, 255, 255, 0.8);
+      border: 1.5px solid var(--line);
+      border-radius: 16px;
+      transition: border-color 0.25s, box-shadow 0.25s, background 0.25s;
+    }
+    .input-wrap:hover { border-color: rgba(106, 88, 230, 0.45); }
+    .input-wrap:focus-within {
+      border-color: var(--accent);
+      background: #fff;
+      box-shadow: 0 0 0 4px rgba(106, 88, 230, 0.16);
+    }
+    .input-wrap.invalid {
+      border-color: #e0618f;
+      box-shadow: 0 0 0 4px rgba(224, 97, 143, 0.16);
+      animation: nudge 0.38s;
+    }
+    @keyframes nudge {
+      20% { transform: translateX(-5px); }
+      40% { transform: translateX(5px); }
+      60% { transform: translateX(-3px); }
+      80% { transform: translateX(3px); }
+    }
+
+    .input-wrap svg { flex: none; width: 20px; height: 20px; color: var(--accent); opacity: 0.8; }
+
+    input[type="url"] {
+      flex: 1;
+      min-width: 0;
+      padding: 13px 0;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      font: inherit;
+      font-size: 0.95rem;
+      color: var(--ink);
+    }
+    input[type="url"]::placeholder { color: #9a97b8; }
+
+    .ghost {
+      flex: none;
+      padding: 8px 12px;
+      border: 0;
+      border-radius: 11px;
+      background: rgba(106, 88, 230, 0.1);
+      color: var(--accent);
+      font: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+    }
+    .ghost:hover { background: rgba(106, 88, 230, 0.18); }
+    .ghost:active { transform: scale(0.96); }
+
+    .error {
+      min-height: 1.2em;
+      margin-top: 8px;
+      font-size: 0.83rem;
+      color: #b8355f;
+    }
+
+    /* Quality picker */
+    fieldset { border: 0; margin-top: 10px; }
+    .quality {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .quality input { position: absolute; opacity: 0; pointer-events: none; }
+    .quality label {
+      display: block;
+      margin: 0;
+      padding: 11px 14px;
+      background: rgba(255, 255, 255, 0.6);
+      border: 1.5px solid var(--line);
+      border-radius: 14px;
+      cursor: pointer;
+      transition: background 0.25s, border-color 0.25s, transform 0.15s, box-shadow 0.25s;
+    }
+    .quality label:hover { background: rgba(255, 255, 255, 0.9); transform: translateY(-1px); }
+    .quality .name { display: block; font-size: 0.88rem; font-weight: 600; color: var(--ink); }
+    .quality .size { display: block; margin-top: 2px; font-size: 0.78rem; font-weight: 400; color: var(--ink-soft); }
+    .quality input:checked + label {
+      background: linear-gradient(135deg, rgba(207, 194, 255, 0.75), rgba(188, 220, 255, 0.75));
+      border-color: var(--accent);
+      box-shadow: 0 8px 20px -10px rgba(106, 88, 230, 0.6);
+    }
+    .quality input:focus-visible + label { outline: 3px solid rgba(106, 88, 230, 0.45); outline-offset: 2px; }
+
+    /* Primary button */
+    .primary {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      width: 100%;
+      margin-top: 20px;
+      padding: 0 22px;
+      height: 50px;
+      border: 0;
+      border-radius: 15px;
+      font: inherit;
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: #fff;
+      cursor: pointer;
+      background: linear-gradient(110deg, #7a64f0, #4f86e6, #5ab0d6, #7a64f0);
+      background-size: 300% 100%;
+      animation: btnflow 8s linear infinite;
+      box-shadow: 0 14px 26px -12px rgba(88, 76, 214, 0.65);
+      transition: transform 0.18s, box-shadow 0.25s;
+    }
+    .primary:hover { transform: translateY(-2px); box-shadow: 0 18px 30px -12px rgba(88, 76, 214, 0.7); }
+    .primary:active { transform: translateY(0) scale(0.985); }
+    .primary:disabled { cursor: progress; opacity: 0.8; }
+    .primary svg { width: 20px; height: 20px; }
+    @keyframes btnflow {
+      0%   { background-position: 0% 50%; }
+      100% { background-position: 300% 50%; }
+    }
+
+    .secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex: 1;
+      height: 44px;
+      padding: 0 16px;
+      border-radius: 13px;
+      border: 1.5px solid var(--line);
+      background: rgba(255, 255, 255, 0.7);
+      color: var(--ink);
+      font: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s, border-color 0.2s;
+    }
+    .secondary:hover { background: #fff; border-color: rgba(106, 88, 230, 0.5); transform: translateY(-1px); }
+    .secondary.solid {
+      border-color: transparent;
+      color: #fff;
+      background: linear-gradient(110deg, #6a58e6, #3f8be0);
+      box-shadow: 0 10px 20px -10px rgba(88, 76, 214, 0.7);
+    }
+    .secondary.solid:hover { background: linear-gradient(110deg, #5d4bdb, #3580d6); }
+    .secondary svg { width: 18px; height: 18px; }
+
+    :focus-visible { outline: 3px solid rgba(106, 88, 230, 0.5); outline-offset: 2px; }
+
+    /* Output */
+    .output { margin-top: 20px; }
+    .output:empty { display: none; }
+
+    .skeleton {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 18px;
+      background: linear-gradient(100deg, rgba(255,255,255,0.35) 20%, rgba(255,255,255,0.85) 40%, rgba(255,255,255,0.35) 60%);
+      background-size: 250% 100%;
+      animation: shimmer 1.3s linear infinite;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+    }
+    @keyframes shimmer {
+      from { background-position: 150% 0; }
+      to   { background-position: -100% 0; }
+    }
+
+    .result { animation: pop 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.1) both; }
+    @keyframes pop {
+      from { opacity: 0; transform: translateY(10px) scale(0.96); }
+      to   { opacity: 1; transform: none; }
+    }
+    .result img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 18px;
+      border: 4px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 18px 36px -18px rgba(70, 58, 160, 0.55);
+      background: rgba(255, 255, 255, 0.6);
+    }
+    .meta {
+      margin-top: 10px;
+      font-size: 0.83rem;
+      color: var(--ink-soft);
+      text-align: center;
+    }
+    .actions { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+
+    /* Info */
+    details {
+      margin-top: 20px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      font-size: 0.85rem;
+      color: var(--ink-soft);
+    }
+    summary { cursor: pointer; font-weight: 600; color: var(--ink); list-style-position: inside; }
+    details ul { margin: 10px 0 0 4px; list-style: none; line-height: 1.8; }
+    details b { color: var(--ink); font-weight: 600; }
+
+    footer {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--ink-soft);
+    }
+    footer a { color: var(--accent); font-weight: 600; text-decoration: none; border-bottom: 1.5px solid rgba(106, 88, 230, 0.3); }
+    footer a:hover { border-bottom-color: var(--accent); }
+    footer small { display: block; margin-top: 4px; font-size: 0.72rem; opacity: 0.8; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      z-index: 5;
+      left: 50%;
+      bottom: 24px;
+      transform: translate(-50%, 30px);
+      max-width: calc(100% - 32px);
+      padding: 12px 18px;
+      border-radius: 14px;
+      background: rgba(45, 42, 77, 0.92);
+      color: #fff;
+      font-size: 0.88rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s, transform 0.3s;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    .spinner {
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      border: 2.5px solid rgba(255, 255, 255, 0.4);
+      border-top-color: #fff;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    @media (max-width: 420px) {
+      .card { padding: 24px 18px 18px; }
+      .quality { grid-template-columns: 1fr 1fr; gap: 8px; }
+      .ghost span { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="blobs" aria-hidden="true">
+    <i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="blob b4"></i><i class="blob b5"></i>
+  </div>
+
+  <main class="card">
+    <h1>YouTube Thumbnail Downloader</h1>
+    <p class="lead">Paste a YouTube link, pick a quality and save the thumbnail.</p>
+
+    <div class="field">
+      <label for="url">Video link</label>
+      <div class="input-wrap" id="inputWrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5"/><path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5"/></svg>
+        <input id="url" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://youtube.com/watch?v=..." />
+        <button type="button" class="ghost" id="pasteBtn" title="Paste from clipboard">Paste</button>
+      </div>
+      <p class="error" id="error" role="alert" aria-live="polite"></p>
     </div>
-    <!---- Last Modified object ---->
-    <script>
-      //---->
-      var text = document.lastModified;
-      document.getElementById("lastModified").innerHTML = text;
-      //---->
-    </script>
-    <script src="/script.js"></script>
-  </body>
+
+    <fieldset>
+      <legend class="legend">Quality</legend>
+      <div class="quality">
+        <input type="radio" name="res" id="q1" value="maxresdefault" checked />
+        <label for="q1"><span class="name">Max resolution</span><span class="size">1280 × 720</span></label>
+
+        <input type="radio" name="res" id="q2" value="sddefault" />
+        <label for="q2"><span class="name">Standard</span><span class="size">640 × 480</span></label>
+
+        <input type="radio" name="res" id="q3" value="hqdefault" />
+        <label for="q3"><span class="name">High quality</span><span class="size">480 × 360</span></label>
+
+        <input type="radio" name="res" id="q4" value="mqdefault" />
+        <label for="q4"><span class="name">Medium</span><span class="size">320 × 180</span></label>
+      </div>
+    </fieldset>
+
+    <button class="primary" id="getBtn" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="1.8"/><path d="m21 15-4.5-4.5L8 19"/></svg>
+      <span>Get thumbnail</span>
+    </button>
+
+    <div class="output" id="output" aria-live="polite"></div>
+
+    <details>
+      <summary>About the qualities</summary>
+      <ul>
+        <li><b>Max resolution</b> 1280 × 720, best image quality</li>
+        <li><b>Standard</b> 640 × 480</li>
+        <li><b>High quality</b> 480 × 360</li>
+        <li><b>Medium</b> 320 × 180</li>
+      </ul>
+    </details>
+
+    <footer>
+      <b>Made with ❤️ by <a style="color:magenta;" href="https://koshik.pages.dev" target="_blank" rel="noopener">Koshik</a></b>
+      <p></p>
+      <span id="lastMod"></span>
+    </footer>
+  </main>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>
+    (function () {
+      var $ = function (id) { return document.getElementById(id); };
+      var urlInput = $('url');
+      var inputWrap = $('inputWrap');
+      var errorEl = $('error');
+      var getBtn = $('getBtn');
+      var output = $('output');
+      var toastEl = $('toast');
+
+      var QUALITIES = {
+        maxresdefault: { label: 'Max resolution', size: '1280 × 720' },
+        sddefault:     { label: 'Standard',       size: '640 × 480' },
+        hqdefault:     { label: 'High quality',   size: '480 × 360' },
+        mqdefault:     { label: 'Medium',         size: '320 × 180' }
+      };
+      var ORDER = ['maxresdefault', 'sddefault', 'hqdefault', 'mqdefault'];
+
+      $('lastModified').textContent = document.lastModified;
+
+      var toastTimer;
+      function toast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 3200);
+      }
+
+      function showError(msg) {
+        errorEl.textContent = msg;
+        inputWrap.classList.remove('invalid');
+        void inputWrap.offsetWidth; // restart shake
+        if (msg) inputWrap.classList.add('invalid');
+      }
+
+      function extractVideoId(input) {
+        var text = input.trim();
+        if (/^[\w-]{11}$/.test(text)) return text; // bare video ID
+        var m = text.match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^#\s]*&)?v=|embed\/|v\/|shorts\/|live\/))([\w-]{11})/i);
+        return m ? m[1] : null;
+      }
+
+      function selectedQuality() {
+        return document.querySelector('input[name="res"]:checked').value;
+      }
+
+      function thumbUrl(id, q) {
+        return 'https://img.youtube.com/vi/' + id + '/' + q + '.jpg';
+      }
+
+      function setLoading(on) {
+        getBtn.disabled = on;
+        getBtn.innerHTML = on
+          ? '<span class="spinner"></span><span>Fetching…</span>'
+          : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="1.8"/><path d="m21 15-4.5-4.5L8 19"/></svg><span>Get thumbnail</span>';
+      }
+
+      // Load a thumbnail; if the chosen quality doesn't exist, step down to the next one.
+      function loadThumb(id, quality, done, fail) {
+        var img = new Image();
+        img.alt = 'YouTube thumbnail';
+        img.onload = function () {
+          // YouTube answers missing sizes with a tiny 120x90 placeholder.
+          var missing = img.naturalWidth <= 120;
+          if (missing) {
+            var next = ORDER[ORDER.indexOf(quality) + 1];
+            if (next) return loadThumb(id, next, done, fail);
+            return fail();
+          }
+          done(img, quality);
+        };
+        img.onerror = function () {
+          var next = ORDER[ORDER.indexOf(quality) + 1];
+          if (next) return loadThumb(id, next, done, fail);
+          fail();
+        };
+        img.src = thumbUrl(id, quality);
+      }
+
+      function download(id, quality, btn) {
+        var url = thumbUrl(id, quality);
+        var name = 'thumbnail-' + id + '-' + quality + '.jpg';
+        var original = btn.innerHTML;
+        btn.innerHTML = '<span class="spinner" style="border-color:rgba(255,255,255,.4);border-top-color:#fff"></span><span>Saving…</span>';
+        fetch(url, { mode: 'cors' })
+          .then(function (r) { if (!r.ok) throw new Error('bad'); return r.blob(); })
+          .then(function (blob) {
+            var a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = name;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+            toast('Thumbnail saved');
+          })
+          .catch(function () {
+            // The browser blocked a direct save, so open the image to save it manually.
+            window.open(url, '_blank', 'noopener');
+            toast('Image opened in a new tab. Press and hold or right-click to save.');
+          })
+          .finally(function () { btn.innerHTML = original; });
+      }
+
+      function render(img, id, quality, requested) {
+        var q = QUALITIES[quality];
+        var wrap = document.createElement('div');
+        wrap.className = 'result';
+        wrap.appendChild(img);
+
+        var meta = document.createElement('p');
+        meta.className = 'meta';
+        meta.textContent = q.label + ', ' + img.naturalWidth + ' × ' + img.naturalHeight + ' pixels';
+        wrap.appendChild(meta);
+
+        var actions = document.createElement('div');
+        actions.className = 'actions';
+        actions.innerHTML =
+          '<button type="button" class="secondary solid" id="dlBtn">' +
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 21h14"/></svg><span>Download</span></button>' +
+          '<a class="secondary" target="_blank" rel="noopener" href="' + thumbUrl(id, quality) + '">' +
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4 10 14"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span>Open full size</span></a>';
+        wrap.appendChild(actions);
+
+        output.innerHTML = '';
+        output.appendChild(wrap);
+        $('dlBtn').addEventListener('click', function () { download(id, quality, this); });
+
+        if (quality !== requested) {
+          toast(QUALITIES[requested].label + ' isn’t available for this video. Showing ' + q.label.toLowerCase() + '.');
+        }
+      }
+
+      function getThumbnail() {
+        var value = urlInput.value.trim();
+        if (!value) { showError('Paste a YouTube video link to continue.'); urlInput.focus(); return; }
+
+        var id = extractVideoId(value);
+        if (!id) { showError('That doesn’t look like a YouTube link. Try a watch, youtu.be or Shorts link.'); return; }
+
+        showError('');
+        var requested = selectedQuality();
+        setLoading(true);
+        output.innerHTML = '<div class="skeleton"></div>';
+
+        loadThumb(id, requested,
+          function (img, quality) { setLoading(false); render(img, id, quality, requested); },
+          function () {
+            setLoading(false);
+            output.innerHTML = '';
+            showError('No thumbnail found. Check that the video exists and is public.');
+          });
+      }
+
+      getBtn.addEventListener('click', getThumbnail);
+      urlInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') getThumbnail(); });
+      urlInput.addEventListener('input', function () { if (errorEl.textContent) showError(''); });
+
+      $('pasteBtn').addEventListener('click', function () {
+        if (!navigator.clipboard || !navigator.clipboard.readText) {
+          toast('Paste isn’t supported here. Long-press the field to paste.');
+          urlInput.focus();
+          return;
+        }
+        navigator.clipboard.readText().then(function (text) {
+          urlInput.value = text.trim();
+          showError('');
+          if (extractVideoId(urlInput.value)) getThumbnail();
+        }).catch(function () {
+          toast('Clipboard access was blocked. Long-press the field to paste.');
+          urlInput.focus();
+        });
+      });
+    })();
+  </script>
+  <script>
+    const lm = new Date(document.lastModified);
+    if (!isNaN(lm)) {
+      document.querySelector('#lastMod').textContent =
+        'Last modified: ' +
+        lm.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) +
+        ' at ' +
+        lm.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }) +
+        ' ';
+    }
+  </script>
+</body>
 </html>
